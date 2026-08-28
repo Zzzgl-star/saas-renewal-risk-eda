@@ -1,0 +1,70 @@
+{
+  "dataset_fingerprint": "4a484c6f61210ec1f89d515519568417f1390643fc6730649c7337b78de87bf8",
+  "table_rows": {
+    "customer_master": 5062,
+    "usage_weekly": 240213,
+    "support_tickets": 30198,
+    "invoices": 60000,
+    "snapshots_train": 24713,
+    "snapshots_test": 4817
+  },
+  "table_profiles": {
+    "customer_master": {
+      "key": [
+        "customer_id",
+        "updated_at"
+      ],
+      "top_missing_field": "acquisition_channel",
+      "top_missing_rate": 0.0
+    },
+    "usage_weekly": {
+      "key": [
+        "customer_id",
+        "week_start"
+      ],
+      "top_missing_field": "active_users",
+      "top_missing_rate": 0.0
+    },
+    "support_tickets": {
+      "key": [
+        "ticket_id"
+      ],
+      "top_missing_field": "csat_score",
+      "top_missing_rate": 0.200211934565203
+    },
+    "invoices": {
+      "key": [
+        "invoice_id"
+      ],
+      "top_missing_field": "paid_at",
+      "top_missing_rate": 0.12993333333333335
+    },
+    "snapshots_train": {
+      "key": [
+        "snapshot_id"
+      ],
+      "top_missing_field": "churn_30d",
+      "top_missing_rate": 0.0
+    },
+    "snapshots_test": {
+      "key": [
+        "snapshot_id"
+      ],
+      "top_missing_field": "customer_id",
+      "top_missing_rate": 0.0
+    }
+  },
+  "quality_checks": {
+    "duplicate_customer_ids": 62,
+    "duplicate_usage_keys": 133,
+    "usage_orphan_rows": 80,
+    "ticket_orphan_rows": 55,
+    "invalid_api_calls": 320,
+    "invalid_ticket_timestamps": 43,
+    "invalid_invoice_amounts": 90,
+    "invalid_discount_pct": 90
+  },
+  "leakage_columns": [
+    "extract_status"
+  ]
+}

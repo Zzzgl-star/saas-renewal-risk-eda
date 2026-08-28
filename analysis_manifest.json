@@ -1,0 +1,149 @@
+{
+  "input_sha256": {
+    "customer_master.csv": "56f4f9f70e73dd0cedcdcb55fe5719fcca68455a443781331c8882777c2f9525",
+    "invoices.csv": "8e95943135b46537e0a145618b4c398c80dc05a04b1eb577fc3f6c11d7c71105",
+    "sample_submission.csv": "f52d3f47e35ba1c4dc0dc5f6e6be0ccede78dffd57a551a1c78a59de92cada5b",
+    "snapshots_test.csv": "aae57de55f36a2665d1e156e7573400903dd17145f50838b1f4974f44aa1f406",
+    "snapshots_train.csv": "9a9da9a0d62524814bbcdd910cf467949a0b29a188ef2a4922c271c4a8924874",
+    "support_tickets.csv": "8fa159438e2ada5b10248c9e993ed26e70ccfeecbdf7d4483fdcb27178b77afb",
+    "usage_weekly.csv": "cbdc20f5650fc6b19a5860da29411888aed03158dfef6cace4e56158339a2934",
+    "dataset_manifest.json": "4a484c6f61210ec1f89d515519568417f1390643fc6730649c7337b78de87bf8"
+  },
+  "cleaning_log": [
+    {
+      "step": "deduplicate_usage_weekly",
+      "affected_rows": 133,
+      "reason": "Remove duplicate (customer_id, week_start) rows in usage_weekly; duplicates are fully identical records, keep one."
+    },
+    {
+      "step": "remove_usage_orphans",
+      "affected_rows": 80,
+      "reason": "Remove usage rows whose customer_id is not present in customer_master; these are orphan records that cannot be reliably attributed."
+    },
+    {
+      "step": "remove_ticket_orphans",
+      "affected_rows": 55,
+      "reason": "Remove ticket rows whose customer_id is not in customer_master; orphan tickets cannot be linked to a known customer."
+    },
+    {
+      "step": "filter_invalid_api_calls",
+      "affected_rows": 320,
+      "reason": "Exclude usage rows where api_calls is unparseable or negative (-999, 'unknown', suffixed strings); these are known bad values."
+    },
+    {
+      "step": "filter_invalid_ticket_timestamps",
+      "affected_rows": 43,
+      "reason": "Exclude ticket rows whose created_at cannot be parsed as datetime; they have mixed or corrupt formats."
+    },
+    {
+      "step": "filter_invalid_invoice_amounts",
+      "affected_rows": 90,
+      "reason": "Exclude invoice rows whose amount cannot be parsed as numeric (contains '?', malformed 'CNY' prefix, etc.)."
+    },
+    {
+      "step": "filter_invalid_discount_pct",
+      "affected_rows": 90,
+      "reason": "Exclude invoice rows where discount_pct is NaN, negative, or > 100; -999 is a sentinel placeholder that is not a valid discount."
+    }
+  ],
+  "feature_lineage": {
+    "sessions_28d": {
+      "source": "usage_weekly",
+      "window": "[snapshot_date - 28d, snapshot_date)",
+      "aggregation": "sum(sessions) per (customer_id, snapshot)",
+      "point_in_time_boundary": "week_start < snapshot_date (strict)"
+    },
+    "usage_change_28d": {
+      "source": "usage_weekly (derived from sessions_28d and previous_sessions_28d)",
+      "window": "current = [snapshot_date-28d, snapshot_date); previous = [snapshot_date-56d, snapshot_date-28d)",
+      "aggregation": "(sessions_28d - previous_sessions_28d) / max(previous_sessions_28d, 1)",
+      "point_in_time_boundary": "week_start < snapshot_date (strict for both windows)"
+    },
+    "ticket_count_90d": {
+      "source": "support_tickets",
+      "window": "[snapshot_date - 90d, snapshot_date)",
+      "aggregation": "count of ticket rows per (customer_id, snapshot)",
+      "point_in_time_boundary": "created_at < snapshot_date (strict)"
+    },
+    "late_invoice_count_3m": {
+      "source": "invoices",
+      "window": "[snapshot_date - 3 months, snapshot_date) of invoice_month",
+      "aggregation": "count of rows where payment_status == 'late' per (customer_id, snapshot)",
+      "point_in_time_boundary": "invoice_month < snapshot_date (strict)"
+    },
+    "tenure_days": {
+      "source": "customer_master",
+      "window": "point-in-time: latest master version visible at snapshot",
+      "aggregation": "(snapshot_date - signup_date).days",
+      "point_in_time_boundary": "updated_at < snapshot_date (strict, no exact match)"
+    }
+  },
+  "figure_manifest": [
+    {
+      "path": "figures/eda_churn_overview.png",
+      "sha256": "1b1094cc84152a2de7a705d69ac168ce0ae160feca1f6ac0fc5aad5c715b0115"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E01_label_trend",
+      "theme": "label_trend",
+      "question": "What is the overall 30-day churn rate across all training snapshots?",
+      "cohort": "All training snapshots",
+      "numerator": 6145.0,
+      "denominator": 24713.0,
+      "value": 0.2486545542831708,
+      "observation": "整体流失率为 0.2487，共 6145 例流失（总计 24713 个快照）。月度流失率区间为 0.2216 至 0.3026。",
+      "caveat": "流失率可能因季节性、客户结构变化或客群分布差异而波动；部分月份样本量较小，统计噪声较大。",
+      "action": "持续监控月度流失趋势，对显著偏离均值的月份进行根因分析；可按客户属性分层，识别高风险子群。"
+    },
+    {
+      "evidence_id": "E02_customer_segment",
+      "theme": "customer_segment",
+      "question": "哪个客户分层的流失率最高？",
+      "cohort": "分层 = Enterprise",
+      "numerator": 767.0,
+      "denominator": 3033.0,
+      "value": 0.252884932410155,
+      "observation": "Enterprise 分层流失率最高，为 0.2529（样本量 n=3033）。各分层流失率：Enterprise=0.2529（n=3033）；Mid-Market=0.2426（n=6862）；SMB=0.2506（n=14818）",
+      "caveat": "各分层样本量不均等，小分层统计方差较大；分层标签可能随客户升降级而时变，存在测量误差风险。",
+      "action": "重点调查 Enterprise 客户流失率偏高的原因；针对该分层设计差异化留存策略。"
+    },
+    {
+      "evidence_id": "E03_usage_churn",
+      "theme": "usage_churn",
+      "question": "流失客户在快照前 28 天的会话数是否明显更低？",
+      "cohort": "流失客户（churn_30d == 1）",
+      "numerator": 2312776.0,
+      "denominator": 6145.0,
+      "value": 376.36712774613505,
+      "observation": "流失客户的平均 sessions_28d 为 376.37（n=6145），未流失客户为 395.98（n=18568），两者差值（流失 − 未流失）为 -19.62。",
+      "caveat": "相关不等于因果：使用量下降可能是更深层脱离的信号，而非直接原因；季节性、产品变更等混杂因素可能同时影响使用量和流失决策。",
+      "action": "建立使用量下降的早期预警机制，在客户到达流失决策点之前主动介入。"
+    },
+    {
+      "evidence_id": "E04_service_or_billing",
+      "theme": "service_or_billing",
+      "question": "过去 3 个账单月有逾期记录的客户，流失率是否更高？",
+      "cohort": "全部训练快照",
+      "numerator": 8315.0,
+      "denominator": 24713.0,
+      "value": 0.3364625905393922,
+      "observation": "在 24713 个快照中，有 8315 个（占比 0.3365）在近 3 个完整账单月内存在至少一次逾期发票。有逾期记录的客户流失率为 0.3396（n=8315），无逾期记录的客户流失率为 0.2025（n=16398）。",
+      "caveat": "逾期付款可能与财务压力相关，而非直接导致流失；因果方向也可能相反：不满意的客户更可能延迟付款。",
+      "action": "将账单健康度作为早期预警信号，在客户出现逾期苗头时主动触达。"
+    },
+    {
+      "evidence_id": "E05_missingness_or_drift",
+      "theme": "missingness_or_drift",
+      "question": "使用记录中来自旧版回填批次的比例是多少？不同来源批次之间缺失率是否存在差异？",
+      "cohort": "来源批次 = legacy_backfill 的使用记录",
+      "numerator": 22757.0,
+      "denominator": 240213.0,
+      "value": 0.09473675446374676,
+      "observation": "legacy_backfill 批次占全部使用记录的 0.0947，共 22757 行（总计 240213 行）。legacy_backfill 批次的 sessions 缺失率为 0.0000。各批次 sessions 缺失率如下：\n  - legacy_backfill：0.0000\n  - stream_v2：0.0000",
+      "caveat": "训练期与测试期之间，各来源批次的比例可能发生变化，引发特征分布漂移；旧版批次在覆盖范围和精度上可能系统性地不同于流式批次。",
+      "action": "持续跟踪各批次占比的时序变化；考虑按批次分别插补或建模，以缓解训练集与测试集之间的漂移。"
+    }
+  ]
+}
