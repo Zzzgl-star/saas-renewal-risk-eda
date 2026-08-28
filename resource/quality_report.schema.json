@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quality_report.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset_fingerprint", "table_rows", "table_profiles", "quality_checks", "leakage_columns"],
+  "properties": {
+    "dataset_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "table_rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["customer_master", "usage_weekly", "support_tickets", "invoices", "snapshots_train", "snapshots_test"],
+      "properties": {
+        "customer_master": {"type": "integer", "minimum": 0},
+        "usage_weekly": {"type": "integer", "minimum": 0},
+        "support_tickets": {"type": "integer", "minimum": 0},
+        "invoices": {"type": "integer", "minimum": 0},
+        "snapshots_train": {"type": "integer", "minimum": 0},
+        "snapshots_test": {"type": "integer", "minimum": 0}
+      }
+    },
+    "table_profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["customer_master", "usage_weekly", "support_tickets", "invoices", "snapshots_train", "snapshots_test"],
+      "properties": {
+        "customer_master": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "usage_weekly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "support_tickets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "invoices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "snapshots_train": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "snapshots_test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "top_missing_field", "top_missing_rate"],
+          "properties": {
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "top_missing_field": {"type": "string"},
+            "top_missing_rate": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "quality_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duplicate_customer_ids", "duplicate_usage_keys", "usage_orphan_rows",
+        "ticket_orphan_rows", "invalid_api_calls", "invalid_ticket_timestamps",
+        "invalid_invoice_amounts", "invalid_discount_pct"
+      ],
+      "properties": {
+        "duplicate_customer_ids": {"type": "integer", "minimum": 0},
+        "duplicate_usage_keys": {"type": "integer", "minimum": 0},
+        "usage_orphan_rows": {"type": "integer", "minimum": 0},
+        "ticket_orphan_rows": {"type": "integer", "minimum": 0},
+        "invalid_api_calls": {"type": "integer", "minimum": 0},
+        "invalid_ticket_timestamps": {"type": "integer", "minimum": 0},
+        "invalid_invoice_amounts": {"type": "integer", "minimum": 0},
+        "invalid_discount_pct": {"type": "integer", "minimum": 0}
+      }
+    },
+    "leakage_columns": {"type": "array", "items": {"type": "string"}, "contains": {"const": "extract_status"}}
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "analysis_manifest.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["input_sha256", "cleaning_log", "feature_lineage", "figure_manifest", "evidence"],
+  "properties": {
+    "input_sha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_master.csv", "usage_weekly.csv", "support_tickets.csv",
+        "invoices.csv", "snapshots_train.csv", "snapshots_test.csv",
+        "sample_submission.csv", "dataset_manifest.json"
+      ],
+      "properties": {
+        "customer_master.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "usage_weekly.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "support_tickets.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "invoices.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "snapshots_train.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "snapshots_test.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "sample_submission.csv": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "dataset_manifest.json": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "cleaning_log": {
+      "type": "array", "minItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["step", "affected_rows", "reason"],
+        "properties": {
+          "step": {"type": "string"},
+          "affected_rows": {"type": "integer", "minimum": 0},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "feature_lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessions_28d", "usage_change_28d", "ticket_count_90d", "late_invoice_count_3m", "tenure_days"],
+      "properties": {
+        "sessions_28d": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "window", "aggregation", "point_in_time_boundary"],
+          "properties": {
+            "source": {"type": "string"},
+            "window": {"type": "string"},
+            "aggregation": {"type": "string"},
+            "point_in_time_boundary": {"type": "string"}
+          }
+        },
+        "usage_change_28d": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "window", "aggregation", "point_in_time_boundary"],
+          "properties": {
+            "source": {"type": "string"},
+            "window": {"type": "string"},
+            "aggregation": {"type": "string"},
+            "point_in_time_boundary": {"type": "string"}
+          }
+        },
+        "ticket_count_90d": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "window", "aggregation", "point_in_time_boundary"],
+          "properties": {
+            "source": {"type": "string"},
+            "window": {"type": "string"},
+            "aggregation": {"type": "string"},
+            "point_in_time_boundary": {"type": "string"}
+          }
+        },
+        "late_invoice_count_3m": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "window", "aggregation", "point_in_time_boundary"],
+          "properties": {
+            "source": {"type": "string"},
+            "window": {"type": "string"},
+            "aggregation": {"type": "string"},
+            "point_in_time_boundary": {"type": "string"}
+          }
+        },
+        "tenure_days": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "window", "aggregation", "point_in_time_boundary"],
+          "properties": {
+            "source": {"type": "string"},
+            "window": {"type": "string"},
+            "aggregation": {"type": "string"},
+            "point_in_time_boundary": {"type": "string"}
+          }
+        }
+      }
+    },
+    "figure_manifest": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^figures/.+\\.png$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "evidence": {
+      "type": "array", "minItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidence_id", "theme", "question", "cohort", "numerator", "denominator", "value", "observation", "caveat", "action"],
+        "properties": {
+          "evidence_id": {"type": "string"},
+          "theme": {"enum": ["label_trend", "customer_segment", "usage_churn", "service_or_billing", "missingness_or_drift"]},
+          "question": {"type": "string"},
+          "cohort": {"type": "string"},
+          "numerator": {"type": "number"},
+          "denominator": {"type": "number", "exclusiveMinimum": 0},
+          "value": {"type": "number"},
+          "observation": {"type": "string"},
+          "caveat": {"type": "string"},
+          "action": {"type": "string"}
+        }
+      }
+    }
+  }
+}
