@@ -172,7 +172,7 @@ python resource/validate_outputs.py
 
 ```
 .
-├── data/                          ← 原始输入，不可修改
+├── data/                          ← 原始输入
 │   ├── customer_master.csv
 │   ├── usage_weekly.csv
 │   ├── support_tickets.csv
@@ -183,7 +183,7 @@ python resource/validate_outputs.py
 │   ├── dataset_manifest.json      ← 数据包指纹
 │   └── generate_data.py           ← 数据生成器（换 seed 可重跑）
 │
-├── resource/                      ← 参考资料，不可修改
+├── resource/                      ← 参考资料
 │   ├── data_dictionary.md
 │   ├── quality_report.schema.json
 │   ├── analysis_manifest.schema.json
@@ -191,7 +191,7 @@ python resource/validate_outputs.py
 │
 ├── analysis.py                    ← 主程序（实现全部逻辑）
 ├── requirements.txt               ← Python 依赖
-├── README.md                      ← 题目说明
+├── README.md                      ← 项目介绍（本文件）
 │
 ├── quality_report.json            ← 产物 1：数据质量审计报告
 ├── snapshot_features.csv          ← 产物 2：时点特征宽表
@@ -201,8 +201,7 @@ python resource/validate_outputs.py
 ├── figures/                       ← 产物 5：图表
 │   └── eda_churn_overview.png
 │
-└── framework/                     ← 框架说明（本文件夹）
-    ├── README.md                  ← 本文件
+└── framework/                     ← 框架说明
     ├── framework_diagram_cn.py    ← 中文框架图生成脚本
     ├── framework_diagram_cn.png   ← 中文框架图
     ├── framework_diagram.py       ← 英文版框架图生成脚本
